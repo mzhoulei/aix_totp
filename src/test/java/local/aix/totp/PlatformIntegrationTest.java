@@ -251,6 +251,31 @@ class PlatformIntegrationTest {
         assertNull(cookie(deadEntry));
     }
 
+    @Test
+    void configCheckRetryWithSameNonceIsRejectedAsSignatureFailure() throws Exception {
+        // Reproduces the platform retry case: the first CONFIG_CHECK reaches the business
+        // layer and consumes the nonce; a corrected retry with the same nonce is then
+        // rejected by replay protection and reported as "签名校验失败".
+        String valueNonce = nonce();
+        String ts = String.valueOf(System.currentTimeMillis());
+
+        String badBody = "{\"eventType\":\"CONFIG_CHECK\",\"appId\":\"" + APP_ID
+                + "\",\"appName\":\"集成测试\"}";
+        HttpResponse<String> first = post("/webhook/aixlong", badBody,
+                signedHeaders(ts, valueNonce, "CONFIG_CHECK", badBody));
+        JsonNode firstResult = json(first.body());
+        assertFalse(firstResult.path("success").asBoolean());
+        assertEquals("CONFIG_CHECK 缺少 appId / appName / checkId", firstResult.path("message").asText());
+
+        String correctedBody = "{\"eventType\":\"CONFIG_CHECK\",\"appId\":\"" + APP_ID
+                + "\",\"appName\":\"集成测试\",\"checkId\":\"retry-check\",\"message\":\"\"}";
+        HttpResponse<String> retry = post("/webhook/aixlong", correctedBody,
+                signedHeaders(ts, valueNonce, "CONFIG_CHECK", correctedBody));
+        JsonNode retryResult = json(retry.body());
+        assertFalse(retryResult.path("success").asBoolean());
+        assertEquals("签名校验失败", retryResult.path("message").asText());
+    }
+
     private int countInstancesWithOrder(String adminCookie, String csrf, String orderNo) throws Exception {
         JsonNode list = json(get("/api/admin/instances",
                 Map.of("Cookie", adminCookie, "X-CSRF-Token", csrf)).body());

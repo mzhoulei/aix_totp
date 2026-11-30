@@ -18,6 +18,9 @@ Thumbs.db
 /src/main/resources/application-local.yml
 *.env
 
+# Local publishing/deployment notes (may contain environment-specific info)
+/AIXLONG_PUBLISH.md
+
 # Logs
 *.log
 logs/

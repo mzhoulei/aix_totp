@@ -214,6 +214,7 @@ timestamp + "\n" + nonce + "\n" + rawBody
 
 - 先验签，后解析 JSON；不得反序列化后再序列化。
 - 算法：`HMAC-SHA256`，结果 Base64。
+- 密钥格式：平台若下发的是 40 位十六进制风格字符串，请按**原始字符串**使用，`AIXLONG_SIGNING_KEY_FORMAT` 明确设为 `raw`；不要按 Base64 解码。
 - 时间窗：±5 分钟。
 - nonce 防重放：`scope + nonce` 唯一。
 - 验签失败：返回 `{"success":false,"message":"签名校验失败"}`，不返回业务数据。

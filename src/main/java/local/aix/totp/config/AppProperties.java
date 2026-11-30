@@ -110,6 +110,11 @@ public class AppProperties {
         if (s.length() % 4 != 0 || s.length() < 16) {
             return false;
         }
+        // Platform-issued raw secrets often look like a 40-char hex string. A pure
+        // hex string is valid Base64 alphabet but must stay raw in auto mode.
+        if (s.matches("[0-9a-fA-F]+")) {
+            return false;
+        }
         for (int i = 0; i < s.length(); i++) {
             char c = s.charAt(i);
             boolean allowed = (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')
