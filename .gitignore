@@ -1,0 +1,23 @@
+# Build
+/target/
+
+# Local runtime/test artifacts
+/local/
+
+# IDE
+/.idea/
+/*.iml
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local/dev secrets - do not commit
+/src/main/resources/application-dev.yml
+/src/main/resources/application-local.yml
+*.env
+
+# Logs
+*.log
+logs/

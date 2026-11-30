@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>本地管理员控制台</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="bar">
+    <div class="brand">TOTP · 本地管理员</div>
+    <div class="row">
+      <span class="badge ok" id="adminBadge">管理员</span>
+      <button type="button" class="small secondary" id="logout">退出登录</button>
+    </div>
+  </header>
+
+  <div id="notice" class="notice error" hidden></div>
+  <div id="result" class="notice ok" hidden></div>
+
+  <div class="tabs">
+    <button type="button" class="active" data-tab="instances">实例</button>
+    <button type="button" data-tab="events">回调事件</button>
+    <button type="button" data-tab="alerts">安全告警</button>
+    <button type="button" data-tab="tools">本地联调</button>
+  </div>
+
+  <section class="tab-panel active" id="panel-instances">
+    <div class="card">
+      <h2>实例列表</h2>
+      <p>本地管理员可查看全部租户实例。点击「以租户身份进入」可直接验证用户端页面。</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>ID</th><th>开通订单</th><th>平台实例 ID</th><th>租户</th><th>状态</th><th>到期时间</th><th>操作</th></tr></thead>
+        <tbody id="instanceRows"></tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <section class="tab-panel" id="panel-events">
+    <div class="card">
+      <h2>最近回调事件</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>ID</th><th>事件</th><th>实例 ID</th><th>订单</th><th>状态</th><th>时间</th></tr></thead>
+        <tbody id="eventRows"></tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <section class="tab-panel" id="panel-alerts">
+    <div class="card">
+      <h2>签名 / 安全告警</h2>
+      <p>这里只记录失败原因，不会记录签名值或密钥。</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>类型</th><th>原因</th><th>来源 IP</th><th>时间</th></tr></thead>
+        <tbody id="alertRows"></tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <section class="tab-panel" id="panel-tools">
+    <div class="card">
+      <h2>模拟平台回调</h2>
+      <p>服务端会用自身密钥完成验签链路之外的业务处理；密钥不会下发到浏览器。正式联调请使用 scripts/Smoke.java 验证完整签名。</p>
+      <label for="simEvent">事件类型</label>
+      <select id="simEvent">
+        <option>CONFIG_CHECK</option>
+        <option selected>PROVISION_INSTANCE</option>
+        <option>RENEW_INSTANCE</option>
+        <option>DEACTIVATE_INSTANCE</option>
+        <option>REFUND_RENEWAL_INSTANCE</option>
+      </select>
+      <label for="simPayload">请求体（JSON）</label>
+      <textarea id="simPayload" style="min-height:190px">{
+  "eventType": "PROVISION_INSTANCE",
+  "orderId": "local-order-1",
+  "orderNo": "LOCAL-DEMO-001",
+  "userNo": "local-user-1",
+  "user": {"userNo":"local-user-1","nickname":"本地用户","avatar":"","mobile":"138****0000","email":"a***@example.com"},
+  "appId": "aixlong-local",
+  "appName": "本地测试",
+  "instanceName": "本地测试实例",
+  "amount": "1.00",
+  "expireTime": "2027-01-01T00:00:00+08:00"
+}</textarea>
+      <p><button type="button" id="simulate">发送模拟回调</button></p>
+    </div>
+
+    <div class="card">
+      <h2>生成签名入口链接</h2>
+      <p>用于验证 /enter 的验签、会话重置与租户定位。链接 5 分钟内有效，且每个链接仅能进入一次。</p>
+      <div class="grid2">
+        <div><label for="linkOrder">开通订单号 *</label><input id="linkOrder" placeholder="LOCAL-DEMO-001"></div>
+        <div><label for="linkInstance">平台实例 ID（可选）</label><input id="linkInstance"></div>
+      </div>
+      <div class="grid2">
+        <div><label for="linkUser">平台用户编号（可选）</label><input id="linkUser"></div>
+        <div><label for="linkEntry">入口类型</label><select id="linkEntry"><option value="app">app</option><option value="admin">admin</option></select></div>
+      </div>
+      <p><button type="button" id="makeLink">生成链接</button></p>
+      <div id="linkResult"></div>
+    </div>
+  </section>
+</div>
+<script src="/admin.js"></script>
+</body>
+</html>

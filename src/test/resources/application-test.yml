@@ -1,0 +1,23 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:aix_totp;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  flyway:
+    enabled: true
+    locations: classpath:db/test-migration
+    baseline-on-migrate: false
+  servlet:
+    multipart:
+      max-file-size: 2MB
+      max-request-size: 3MB
+
+app:
+  signing-key: dGVzdC1zaWduaW5nLWtleS1tb3JlLXRoYW4tc2l4dGVlbi1ieXRlcyE=
+  signing-key-format: base64
+  totp-storage-key: AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=
+  public-origin: http://127.0.0.1:8080
+  app-id: aixlong-test-app
+  local-admin-enabled: true
+  local-admin-password: local-admin-pass

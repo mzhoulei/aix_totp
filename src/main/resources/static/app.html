@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TOTP 动态验证码管理系统</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="app-shell">
+<header class="topbar">
+  <button type="button" class="menu-toggle" id="menuToggle" aria-label="展开菜单">☰</button>
+  <div class="topbar-brand">
+    <span class="logo">A</span>
+    <span class="brand-text">
+      <strong>TOTP 动态验证码管理系统</strong>
+      <small>TOTP 账号管理控制台</small>
+    </span>
+  </div>
+  <div class="topbar-right">
+    <span class="badge" id="statusBadge">加载中</span>
+    <span class="topbar-user"><span class="avatar">U</span><span id="userBadge">未登录</span></span>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav class="side-nav">
+      <div class="menu-group">工作台</div>
+      <a href="#accounts" class="menu-item active" data-view="accounts">
+        <span class="menu-icon">▦</span><span>账号管理</span>
+      </a>
+      <a href="#overview" class="menu-item" data-view="overview">
+        <span class="menu-icon">◫</span><span>使用概览</span>
+      </a>
+      <a href="#about" class="menu-item" data-view="about">
+        <span class="menu-icon">ⓘ</span><span>系统信息</span>
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="side-footer-label">当前实例</div>
+      <div class="side-footer-value mono" id="sideInstance">—</div>
+      <div class="side-footer-label" style="margin-top:12px">到期时间</div>
+      <div class="side-footer-value" id="sideExpiry">长期有效</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="breadcrumb">首页 / <span id="crumbCurrent">账号管理</span></div>
+
+    <section class="view active" id="view-accounts">
+      <div class="page-head">
+        <div>
+          <h1>动态验证码账号</h1>
+          <p>集中管理 TOTP 验证器账号。密钥在服务端加密保存，验证码每周期自动刷新。</p>
+        </div>
+        <button type="button" id="addAccountBtn">+ 新增账号</button>
+      </div>
+
+      <div id="notice" class="notice error" hidden></div>
+
+      <div class="panel">
+        <div class="toolbar">
+          <div class="search-box">
+            <span class="search-icon">⌕</span>
+            <input id="search" type="search" placeholder="搜索账号名称或服务商">
+          </div>
+          <div class="toolbar-actions">
+            <button type="button" class="secondary" id="refreshBtn">刷新</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:18%">账号名称</th>
+                <th style="width:13%">服务商</th>
+                <th style="width:13%">当前验证码</th>
+                <th style="width:16%">算法 / 位数 / 周期</th>
+                <th style="width:14%">有效期</th>
+                <th style="width:13%">创建时间</th>
+                <th style="width:13%">操作</th>
+              </tr>
+            </thead>
+            <tbody id="accountRows"></tbody>
+          </table>
+        </div>
+
+        <div class="table-footer">
+          <span id="countBadge">共 0 条</span>
+          <div class="pagination">
+            <button type="button" class="secondary small" id="prevPage">上一页</button>
+            <span id="pageInfo">1 / 1</span>
+            <button type="button" class="secondary small" id="nextPage">下一页</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-overview">
+      <div class="page-head">
+        <div>
+          <h1>使用概览</h1>
+          <p>当前租户与实例状态，信息来自平台签名入口。</p>
+        </div>
+      </div>
+      <div class="overview-grid">
+        <div class="stat-card"><span>账号总数</span><strong id="statAccounts">0</strong></div>
+        <div class="stat-card"><span>实例状态</span><strong id="statStatus">—</strong></div>
+        <div class="stat-card"><span>到期时间</span><strong id="statExpiry">—</strong></div>
+        <div class="stat-card"><span>平台订单</span><strong class="mono small-text" id="statOrder">—</strong></div>
+      </div>
+      <div class="panel detail-panel">
+        <h2>租户信息</h2>
+        <dl class="detail-list">
+          <dt>平台用户编号</dt><dd class="mono" id="detailUser">—</dd>
+          <dt>平台实例编号</dt><dd class="mono" id="detailInstance">—</dd>
+          <dt>应用名称</dt><dd id="detailApp">—</dd>
+          <dt>系统名称</dt><dd>TOTP 动态验证码管理系统</dd>
+        </dl>
+      </div>
+    </section>
+
+    <section class="view" id="view-about">
+      <div class="page-head">
+        <div>
+          <h1>系统信息</h1>
+          <p>关于本系统与数据安全说明。</p>
+        </div>
+      </div>
+      <div class="panel detail-panel">
+        <h2>TOTP 动态验证码管理系统</h2>
+        <p>版本 1.2.0 · Spring Boot 3 / Java 17 / MySQL</p>
+        <ul class="info-list">
+          <li>账号按平台用户编号隔离，不同租户之间无法互相查看。</li>
+          <li>TOTP 密钥使用 AES-256-GCM 加密后存入数据库，接口不会返回密钥原文。</li>
+          <li>通过平台签名链接进入后会自动建立新会话，无需再次登录。</li>
+          <li>实例到期后为只读模式；退款停用后将无法访问账号数据。</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="modal-backdrop" id="modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <h2 id="modalTitle">新增账号</h2>
+      <button type="button" class="icon-btn" id="modalClose" aria-label="关闭">×</button>
+    </div>
+    <form id="accountForm">
+      <input type="hidden" id="editUuid">
+      <label for="formLabel">账号名称 *</label>
+      <input id="formLabel" maxlength="255" placeholder="例如：GitHub 工作台" required>
+      <label for="formIssuer">服务商</label>
+      <input id="formIssuer" maxlength="255" placeholder="例如：GitHub">
+
+      <div id="secretFields">
+        <label>密钥来源 *</label>
+        <div class="source-options" role="radiogroup" aria-label="密钥来源">
+          <label class="source-option"><input type="radio" name="secretMode" value="secret" checked><span>普通密钥</span></label>
+          <label class="source-option"><input type="radio" name="secretMode" value="uri"><span>设置链接</span></label>
+          <label class="source-option"><input type="radio" name="secretMode" value="qr"><span>二维码图片</span></label>
+        </div>
+
+        <div class="mode-panel" id="panelSecret" data-mode="secret">
+          <label for="formSecret">Base32 密钥</label>
+          <textarea id="formSecret" placeholder="JBSWY3DPEHPK3PXP"></textarea>
+          <p class="field-hint">直接粘贴服务商提供的 Base32 密钥即可，空格和横线会自动忽略；密钥至少需要 10 字节。</p>
+        </div>
+
+        <div class="mode-panel" id="panelUri" data-mode="uri" hidden>
+          <label for="formUri">otpauth:// 设置链接</label>
+          <input id="formUri" placeholder="otpauth://totp/GitHub:demo?secret=...&amp;issuer=GitHub">
+          <p class="field-hint">在验证器中生成二维码后，通常可以点击「复制设置链接」，或识别二维码后复制链接并粘贴到此处。服务商、位数、周期和算法会从链接中自动读取。</p>
+        </div>
+
+        <div class="mode-panel" id="panelQr" data-mode="qr" hidden>
+          <label for="formQrFile">二维码图片</label>
+          <input id="formQrFile" type="file" accept="image/png,image/jpeg,image/webp">
+          <p class="field-hint">支持 PNG / JPG / WebP，最大 2MB。图片仅在内存中解析，识别后立即丢弃，服务器不会保存二维码。</p>
+          <div class="row qr-row"><button type="button" class="secondary small" id="parseQrBtn">识别二维码</button></div>
+          <div id="qrResult" class="notice ok" hidden></div>
+        </div>
+
+        <div id="configFields">
+          <div class="grid2">
+            <div>
+              <label for="formDigits">位数</label>
+              <select id="formDigits"><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select>
+            </div>
+            <div>
+              <label for="formPeriod">周期（秒）</label>
+              <select id="formPeriod"><option>30</option><option>60</option><option>90</option></select>
+            </div>
+          </div>
+          <label for="formAlgorithm">算法</label>
+          <select id="formAlgorithm"><option>SHA1</option><option>SHA256</option><option>SHA512</option></select>
+        </div>
+      </div>
+
+      <div id="editMeta" class="edit-meta" hidden>
+        <div class="notice warn">密钥属于敏感信息，仅用于迁移/备份。请勿截图或泄露给他人；密钥不会在账号列表中展示。</div>
+        <label>Base32 密钥</label>
+        <div class="secret-reveal-row">
+          <input id="viewSecret" type="password" readonly>
+          <button type="button" class="secondary small" id="toggleSecretBtn">显示</button>
+          <button type="button" class="secondary small" id="copySecretBtn">复制密钥</button>
+        </div>
+        <div class="grid2" style="margin-top:10px">
+          <div><label>算法</label><input id="viewAlgorithm" readonly></div>
+          <div><label>位数 / 周期</label><input id="viewDigitsPeriod" readonly></div>
+        </div>
+        <p class="field-hint">删除功能已禁用，以防误删导致验证码丢失。如需替换密钥，请新增账号。</p>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="secondary" id="modalCancel">取消</button>
+        <button type="submit" id="modalSubmit">保存</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+<script src="/app.js"></script>
+</body>
+</html>

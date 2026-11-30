@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>本地管理员登录</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="wrap narrow">
+  <div class="card">
+    <header class="bar"><div class="brand">TOTP · 本地管理员</div></header>
+    <h1>本地验证入口</h1>
+    <p>该入口默认关闭。仅在设置 LOCAL_ADMIN_ENABLED=true 与 LOCAL_ADMIN_PASSWORD 后可用，请勿在公网生产环境开启。</p>
+    <form id="form">
+      <label for="password">管理员密码</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+      <div id="error" class="notice error" hidden></div>
+      <p><button type="submit">登录</button> <a href="/enter">返回系统入口</a></p>
+    </form>
+  </div>
+</div>
+<script>
+  document.getElementById('form').addEventListener('submit', function (event) {
+    event.preventDefault();
+    var error = document.getElementById('error');
+    error.hidden = true;
+    fetch('/api/admin/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: document.getElementById('password').value })
+    }).then(async function (r) {
+      var data = await r.json().catch(function () { return {}; });
+      if (!r.ok || !data.success) throw new Error(data.message || '登录失败');
+      location.href = '/admin';
+    }).catch(function (e) {
+      error.textContent = e.message;
+      error.hidden = false;
+    });
+  });
+</script>
+</body>
+</html>

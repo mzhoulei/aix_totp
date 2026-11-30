@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TOTP 动态验证码</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="wrap narrow">
+  <div class="card">
+    <header class="bar">
+      <div class="brand">TOTP · 动态验证码</div>
+    </header>
+    <h1>系统入口</h1>
+    <p>本系统由 aixlong 智慧商城签发的一次性签名链接进入。请从商城的「进入系统」按钮访问；链接包含时间戳、随机数和签名，5 分钟内有效。</p>
+    <div id="error" class="notice error" hidden></div>
+    <div id="ok" class="notice ok" hidden>签名已验证，正在进入系统…</div>
+    <p class="hint">如果你是他人在本设备登录后切换用户，系统会在验签通过后自动清除旧会话，不会出现数据串号。</p>
+    <p><a id="adminLink" class="btn secondary" href="/admin/login" hidden>本地管理员登录（验证用）</a></p>
+  </div>
+</div>
+<script>
+  (function () {
+    var error = document.getElementById('error');
+    var params = new URLSearchParams(location.search);
+    var messages = {
+      signature: '签名校验失败：请从平台重新点击进入，或确认服务器与平台使用同一签名密钥。',
+      instance: '暂时无法定位实例：请确认开通回调已成功，或稍后重试。',
+      tenant: '租户校验失败：签名中的用户编号与开通订单不一致。',
+      deactivated: '实例已停用或退款，无法进入系统。如需继续使用，请在平台重新购买。'
+    };
+    var code = params.get('error');
+    if (code && messages[code]) {
+      error.textContent = messages[code];
+      error.hidden = false;
+    } else if (params.get('signature')) {
+      document.getElementById('ok').hidden = false;
+    }
+    fetch('/api/admin/session').then(function (r) { return r.json(); }).then(function (data) {
+      if (data.enabled) document.getElementById('adminLink').hidden = false;
+    }).catch(function () {});
+  })();
+</script>
+</body>
+</html>
